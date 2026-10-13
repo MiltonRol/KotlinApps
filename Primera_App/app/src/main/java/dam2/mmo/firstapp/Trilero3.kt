@@ -1,26 +1,14 @@
 package dam2.mmo.firstapp
 
-import android.media.Image
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import dam2.mmo.firstapp.ui.theme.FirstAppTheme
-import java.lang.Thread.sleep
 import kotlin.random.Random
 
-class MainActivity : ComponentActivity() {
+class Trilero3 : ComponentActivity() {
     private lateinit var start: Button
     private lateinit var cubo1: ImageView
     private lateinit var cubo2: ImageView
@@ -38,7 +26,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        setContentView(R.layout.modo_3_cocos)
 
         start = findViewById<Button>(R.id.start)
         mensaje = findViewById<TextView>(R.id.mensaje)
