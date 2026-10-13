@@ -10,9 +10,10 @@ class ModeloBase: ComponentActivity() {
 
     lateinit var cocos3 : List<ImageView>
     lateinit var cocos6 : List<ImageView>
-
     lateinit var cocosView: List<ImageView>
     var start : Button = findViewById<Button>(R.id.start)
+    var btnModo : Button = findViewById<Button>(R.id.modo)
+
     lateinit var listener: View.OnClickListener
     var modo : Boolean = false //False = 3 Cubiletes ---- True = 6 Cubiletes
     var playing : Boolean = false
