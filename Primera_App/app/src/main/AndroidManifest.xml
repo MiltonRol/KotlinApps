@@ -23,7 +23,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
+        <activity
+            android:name=".ComposeTestActivity"
+            android:exported="false"
+            android:label="@string/title_activity_compose_test"
+            android:theme="@style/Theme.FirstApp"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
