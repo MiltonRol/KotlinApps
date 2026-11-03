@@ -59,19 +59,39 @@ data class ModelGame(
      * probarlas con un test unitario sin arrancar Android.
      */
     fun girarCarta(index: Int): ModelGame {
-        // TODO("Fase 1: implementa el giro respetando las reglas")
-        //  1. Si la carta ya está boca arriba o emparejada  -> return this (no cambia nada)
-        //  2. Si ya hay 2 cartas giradas (usa cartasGiradas()) -> return this
-        //  3. Si no, crea una lista nueva donde SOLO la carta [index] cambia:
-        //       cartas.mapIndexed { i, carta -> if (i == index) ... else carta }
-        //     y devuelve copy(cartas = esaListaNueva)
-        //  Trampa a evitar: no uses cartas[index].bocaArriba = true (es val y además
-        //  rompería la inmutabilidad).
-        if (cartas[index].bocaArriba == true || cartas[index].emparejada == true) return this
-        else {
-            val newCarta = cartas.mapIndexed[index]
+        // 0. Índice fuera de rango -> no hacemos nada.
+        //    ¿Por qué? cartas[index] lanzaría IndexOutOfBoundsException y cerraría la app.
+        //    Una regla del juego debe ser segura ante cualquier entrada: si la View
+        //    pasa un índice raro (o la lista está vacía), el modelo simplemente no cambia.
+        if (index !in cartas.indices) return this
+
+        // Guardamos la carta en una variable para no repetir cartas[index] tres veces.
+        val carta = cartas[index]
+
+        // 1. Ya está boca arriba o ya está emparejada -> no cambia nada.
+        //    Devolver "this" (la MISMA referencia) es intencionado: Compose ve que el
+        //    estado no ha cambiado y no recompone. Además, las Boolean ya son true/false,
+        //    así que no hace falta compararlas con "== true".
+        if (carta.bocaArriba || carta.emparejada) return this
+
+        // 2. Ya hay 2 cartas giradas pendientes de validar -> no se puede girar una tercera.
+        //    El jugador tiene que pulsar VALIDATE primero.
+        //    Esta comprobación va DESPUÉS de la 1 porque es más cara (recorre la lista
+        //    con filter) y la 1 descarta antes los casos más habituales.
+        if (cartasGiradas().size >= 2) return this
+
+        // 3. Lista NUEVA donde solo cambia la carta [index]; las demás se reutilizan tal cual.
+        //    mapIndexed nos da el índice (i) además de la carta, que es justo lo que
+        //    necesitamos para saber cuál es la pulsada.
+        //    Alternativa descartada: cartas.toMutableList().also { it[index] = ... }
+        //    también funcionaría, pero mapIndexed expresa mejor "copia transformando una".
+        val nuevasCartas = cartas.mapIndexed { i, c ->
+            if (i == index) c.copy(bocaArriba = true) // la pulsada: copia boca arriba
+            else c                                     // el resto: la misma carta
         }
 
+        // copy() crea un ModelGame NUEVO -> nueva referencia -> Compose recompone.
+        return copy(cartas = nuevasCartas)
     }
 
     /**
@@ -80,7 +100,7 @@ data class ModelGame(
      *  - si son distintas -> se vuelven a tapar (bocaArriba = false)
      */
     fun validar(): ModelGame {
-        // TODO("Fase 1: implementa la validación")
+        // ("Fase 1: implementa la validación")
         //  1. Si cartasGiradas().size != 2 -> return this (validar con 0 o 1 no hace nada)
         //  2. Compara las imágenes de las dos cartas giradas.
         //  3. Recorre TODAS las cartas con map { } y modifica solo las que estén
@@ -90,12 +110,13 @@ data class ModelGame(
         //     Las demás se devuelven tal cual.
         //  Pregunta para pensar: ¿por qué no basta con comparar por índice y hay
         //  que comparar por imagen?
+
         val giradas = cartasGiradas()
 
         if (giradas.size != 2) return this
         val sonParejas = (giradas[0].imagen == giradas[1].imagen)
         val nuevas = cartas.map{carta ->
-            if (carta.girada == true){
+            if (carta.girada){
                 if (sonParejas) carta.copy(emparejada = true)
                 else carta.copy(bocaArriba = false)
             }else carta
@@ -107,10 +128,11 @@ data class ModelGame(
 
     /** true cuando todas las cartas están emparejadas: fin de la partida. */
     fun juegoTerminado(): Boolean {
-        // TODO("Fase 1: comprueba si TODAS las cartas están emparejadas")
+        // ("Fase 1: comprueba si TODAS las cartas están emparejadas")
         //  Pista: all { ... }. Ojo con la lista vacía: emptyList().all { } devuelve true.
-        //  ¿Te afecta? Piensa qué pasa si alguien crea ModelGame() sin cartas.
-        TODO("juegoTerminado")
+        //
+
+        return ( cartas.isNotEmpty() && cartas.all{ carta -> carta.emparejada })
     }
 
     // companion object = lo que en Java sería "static". Lo usamos como "fábrica"
@@ -138,14 +160,34 @@ data class ModelGame(
             caras: List<Int> = CARAS_DISPONIBLES,
             parejas: Int = 3,
         ): ModelGame {
-            // TODO("Fase 1: genera la lista de cartas y devuelve ModelGame(cartas = ...)")
-            //  1. Elige [parejas] imágenes de [caras]. Fácil: take(parejas).
-            //     Extra: shuffled().take(parejas) para que cambien en cada partida.
-            //  2. Duplica cada imagen. Opciones: lista + lista, o flatMap { listOf(it, it) }.
-            //  3. Baraja con shuffled().
-            //  4. Convierte cada Int en Carta: map { Carta(imagen = it) }.
-            //  Todo encadenado cabe en 3-4 líneas.
-            TODO("nuevaPartida")
+            // Comprobación previa: no se pueden pedir más parejas que caras distintas.
+            // require lanza IllegalArgumentException con un mensaje claro si falla.
+            // ¿Por qué? Sin ella, take(5) sobre 4 caras devolvería solo 4 en silencio
+            // y la partida tendría menos cartas de las pedidas sin que nadie se enterase.
+            require(parejas in 1..caras.size) {
+                "parejas debe estar entre 1 y ${caras.size}, pero es $parejas"
+            }
+
+            val cartas = caras
+                // 1. Baraja las caras y se queda con [parejas] de ellas.
+                //    shuffled() antes de take() hace que cada partida use caras distintas.
+                //    shuffled() devuelve una lista NUEVA: no desordena CARAS_DISPONIBLES.
+                .shuffled()
+                .take(parejas)
+                // 2. Duplica cada imagen: [a, b, c] -> [a, a, b, b, c, c].
+                //    flatMap aplana las listas pequeñas listOf(it, it) en una sola.
+                //    Alternativa: elegidas + elegidas, pero entonces hace falta una variable
+                //    intermedia y la cadena se rompe.
+                .flatMap { imagen -> listOf(imagen, imagen) }
+                // 3. Baraja las cartas: sin esto las parejas estarían siempre juntas.
+                .shuffled()
+                // 4. Convierte cada Int (drawable) en una Carta.
+                //    bocaArriba y emparejada usan su valor por defecto (false):
+                //    todas empiezan boca abajo y sin emparejar.
+                .map { imagen -> Carta(imagen = imagen) }
+
+            // Desde el companion se llama al constructor normal de ModelGame.
+            return ModelGame(cartas = cartas)
         }
     }
 }
