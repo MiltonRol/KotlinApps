@@ -12,14 +12,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,38 +37,43 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 //  ¿Por qué? - La @Preview no puede crear un ViewModel real, pero sí puede
 //              pasarle a TableroJuego una lista de cartas inventada.
 //            - TableroJuego no depende de nada: se puede reutilizar y testear.
-//
-//  (Si te lo preguntas: el Layout() que tenías es una función interna de
-//   Compose para layouts personalizados a bajo nivel, no algo nuestro.)
-//
-//  Imports: están casi todos los que vas a necesitar. Los que salgan en gris
-//  son los que aún no usas; desaparecen cuando escribas el código.
 // =====================================================================
+
+// Cartas por fila. Constante con nombre en vez de un "3" suelto repetido:
+// chunked() y el cálculo del índice DEBEN usar el mismo número. Si algún día
+// quieres 4 columnas, solo cambias esta línea y no se desincronizan.
+private const val COLUMNAS = 3
+
+// Naranja del título. Constante para no tener el número mágico dentro del Text.
+private val NARANJA = Color(0xFFFFA500)
 
 /**
  * Pantalla del juego CONECTADA al ViewModel. Es la que llama MainActivity.
  *
- * viewModel() (de lifecycle-viewmodel-compose, Fase 0) crea el GameViewModel la
- * primera vez y luego devuelve SIEMPRE el mismo, incluso si giras la pantalla.
+ * viewModel() crea el GameViewModel la primera vez y luego devuelve SIEMPRE el
+ * mismo, incluso si giras la pantalla. Va como valor por defecto del parámetro
+ * para que MainActivity pueda llamar a GameScreen() sin argumentos.
  * Si pusieras GameViewModel() a mano, se crearía uno nuevo en cada recomposición
  * y perderías la partida.
  */
 @Composable
-fun GameScreen( vm: GameViewModel):GameViewModel = viewModel() {
-    // TODO("Fase 3: conectar el ViewModel con TableroJuego")
-    //  ⚠ Depende de la Fase 2: el ViewModel tiene que exponer el modelo y los eventos.
-    //  Cuando lo tengas, aquí solo va UNA llamada:
+fun GameScreen(vm: GameViewModel = viewModel()) {
+    // GameScreen solo hace de "cable": el estado BAJA y los eventos SUBEN.
     //
-    //   TableroJuego(
-    //       cartas      = vm.model.cartas,              // el estado baja
-    //       terminado   = vm.model.juegoTerminado(),
-    //       onCardClick = { index -> vm.onCardClick(index) }, // los eventos suben
-    //       onValidate  = { vm.onValidate() },
-    //   )
-    //
-    //  Fíjate en que GameScreen no decide nada: solo hace de "cable".
-
-
+    // ¿Por qué se redibuja sola? Al leer vm.model aquí, Compose apunta que
+    // GameScreen depende de ese mutableStateOf. Cuando el ViewModel asigna un
+    // model nuevo, Compose vuelve a llamar a GameScreen, que vuelve a leer
+    // vm.model.cartas y vm.model.juegoTerminado() con los valores nuevos.
+    TableroJuego(
+        cartas = vm.model.cartas,
+        // Dato DERIVADO: se pregunta al modelo en cada recomposición, no se guarda.
+        terminado = vm.model.juegoTerminado(),
+        // Lambda con parámetro: TableroJuego nos da el índice y lo pasamos al vm.
+        onCardClick = { index -> vm.onCardClick(index) },
+        // Referencias de función (::): equivalen a { vm.onValidate() }, pero más cortas.
+        onValidate = vm::onValidate,
+        onNuevaPartida = vm::onNuevaPartida,
+    )
 }
 
 /**
@@ -75,6 +83,7 @@ fun GameScreen( vm: GameViewModel):GameViewModel = viewModel() {
  * @param terminado true si la partida ha acabado, para mostrar el mensaje de victoria
  * @param onCardClick se llama con el índice de la carta pulsada
  * @param onValidate se llama al pulsar VALIDATE
+ * @param onNuevaPartida se llama al pulsar "Nueva partida" en el mensaje de victoria
  * @param modifier convención de Compose: todo composable "público" acepta un
  *                 Modifier para que quien lo llama pueda ajustarlo desde fuera
  */
@@ -84,55 +93,95 @@ fun TableroJuego(
     terminado: Boolean,
     onCardClick: (Int) -> Unit,
     onValidate: () -> Unit,
+    onNuevaPartida: () -> Unit,
+    // modifier va el ÚLTIMO por convención: es el único con valor por defecto.
     modifier: Modifier = Modifier,
 ) {
-    // Box = apila sus hijos uno encima del otro. Lo usamos para poner la
-    // imagen de fondo DEBAJO y la columna con el juego ENCIMA.
+    // Box = apila sus hijos uno encima del otro: el fondo DEBAJO (primer hijo)
+    // y la columna con el juego ENCIMA (segundo hijo). El orden importa.
     Box(modifier = modifier.fillMaxSize()) {
 
-
-        // TODO("Fase 3.1: imagen de fondo")
-        //  Image(painterResource(R.drawable.fondo1), contentDescription = null, ...)
-        //  - Modifier.fillMaxSize() para que ocupe toda la pantalla
-        //  - contentScale = ContentScale.Crop: recorta en vez de deformar
-        //  - contentDescription = null porque es decorativa (accesibilidad)
-        //  Prueba fondo1..fondo4 y quédate con el que más se parezca al del PDF.
+        // ---- 3.1 Fondo ----
+        Image(
+            painter = painterResource(R.drawable.fondo1),
+            // null porque es decorativa: el lector de pantalla no debe leerla.
+            contentDescription = null,
+            // Crop: llena toda la pantalla recortando lo que sobre, sin deformar.
+            // (FillBounds la estiraría y se vería deformada en móviles alargados.)
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
 
         Column(
             // safeDrawingPadding(): deja margen para la barra de estado y la de
-            // navegación. Hace falta porque en MainActivity activamos
-            // enableEdgeToEdge(), así que la app dibuja detrás de ellas.
+            // navegación, porque MainActivity activa enableEdgeToEdge().
+            // El fondo NO lo lleva (está fuera de la Column): así sí llega hasta
+            // detrás de las barras, que es lo que queremos.
             modifier = Modifier
                 .fillMaxSize()
-                .safeDrawingPadding(),
+                .safeDrawingPadding()
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
+            // Centra el bloque título + cartas + botón en vertical.
+            verticalArrangement = Arrangement.Center,
         ) {
 
-            // TODO("Fase 3.2: título 'Joc de les Parelles'")
-            //  Text(...) con color naranja (Color(0xFFFFA500)) y fontSize ~ 28.sp
+            // ---- 3.2 Título ----
+            Text(
+                text = "Joc de les Parelles",
+                color = NARANJA,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+            )
 
-            // TODO("Fase 3.3: las 2 filas de 3 cartas")
-            //  Pista (igual que en el Trilero):
-            //   cartas.chunked(3).forEachIndexed { fila, cartasDeLaFila ->
-            //       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            //           cartasDeLaFila.forEachIndexed { columna, carta ->
-            //               val index = ???   // ¿cómo pasas de (fila, columna) a 0..5?
-            //               CartaView(carta = carta, onClick = { onCardClick(index) })
-            //           }
-            //       }
-            //   }
-            //  Trampa: chunked() te da índices DENTRO de cada trozo (0..2). Si pasas
-            //  "columna" directamente, la fila de abajo giraría las cartas de arriba.
-            //  Pon un Spacer(Modifier.height(...)) entre filas como en el PDF.
+            Spacer(Modifier.height(24.dp))
 
-            // TODO("Fase 3.4: botón VALIDATE")
-            //  Button(onClick = onValidate) { Text("VALIDATE") }
-            //  Fíjate en que pasamos la lambda tal cual: TableroJuego no sabe qué
-            //  hace validar, solo avisa hacia arriba.
+            // ---- 3.3 Las 2 filas de 3 cartas ----
+            // chunked(COLUMNAS): [c0..c5] -> [[c0,c1,c2], [c3,c4,c5]]
+            cartas.chunked(COLUMNAS).forEachIndexed { fila, cartasDeLaFila ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    cartasDeLaFila.forEachIndexed { columna, carta ->
+                        // Índice REAL en la lista: filas completas anteriores + columna.
+                        // Fila 0 -> 0,1,2 · Fila 1 -> 3,4,5.
+                        // Trampa evitada: "columna" sola va de 0 a 2 en CADA fila, así
+                        // que la fila de abajo giraría las cartas de arriba.
+                        val index = fila * COLUMNAS + columna
+                        CartaView(carta = carta, onClick = { onCardClick(index) })
+                    }
+                }
+                // Hueco entre filas. Se pone después de cada fila (también de la
+                // última), y hace de separación con el botón.
+                Spacer(Modifier.height(16.dp))
+            }
 
-            // TODO("Fase 3.5: mensaje de victoria")
-            //  if (terminado) { Text("...") }
-            //  Más adelante puedes cambiarlo por un AlertDialog con "Nueva partida".
+            Spacer(Modifier.height(8.dp))
+
+            // ---- 3.4 Botón VALIDATE ----
+            // Pasamos la lambda tal cual: TableroJuego no sabe qué hace validar.
+            // No lo desactivamos con "enabled = hay 2 giradas" porque eso sería una
+            // regla del juego en la View; el Model ya ignora validar con 0 o 1.
+            Button(onClick = onValidate) {
+                Text("VALIDATE")
+            }
+        }
+
+        // ---- 3.5 Mensaje de victoria ----
+        // El diálogo existe SOLO mientras terminado es true. No hace falta una
+        // variable "mostrarDialogo": al pulsar "Nueva partida", el ViewModel crea
+        // un modelo nuevo, juegoTerminado() pasa a false y el diálogo desaparece solo.
+        if (terminado) {
+            AlertDialog(
+                // Se llama al tocar fuera o pulsar atrás. Vacío = no se cierra:
+                // queremos obligar a elegir "Nueva partida".
+                onDismissRequest = {},
+                title = { Text("¡Enhorabona!") },
+                text = { Text("Has trobat totes les parelles.") },
+                confirmButton = {
+                    TextButton(onClick = onNuevaPartida) {
+                        Text("Nueva partida")
+                    }
+                },
+            )
         }
     }
 }
@@ -149,42 +198,65 @@ fun CartaView(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // TODO("Fase 3.6: pintar la carta")
-    //  1. Decide qué imagen se ve:
-    //       val imagen = if (???) carta.imagen else R.drawable.back
-    //     ¿Qué condición? Piensa: una carta emparejada también debe verse.
-    //     ¿Te basta con bocaArriba, o necesitas también emparejada?
-    //  2. Image(
-    //         painter = painterResource(imagen),
-    //         contentDescription = ...,                 // p. ej. "Carta"
-    //         contentScale = ContentScale.Crop,
-    //         modifier = modifier
-    //             .size(width = 100.dp, height = 150.dp)  // ajusta a ojo con el PDF
-    //             .clickable { onClick() },
-    //     )
-    //  ¿Debe poder pulsarse una carta emparejada? No hace falta bloquearlo aquí:
-    //  el Model ya lo ignora en girarCarta(). La View no decide reglas.
+    // ---- 3.6 Qué imagen se ve ----
+    // validar() marca emparejada = true pero deja bocaArriba = true, así que con
+    // bocaArriba bastaría. Añadimos "|| emparejada" por seguridad: si algún día el
+    // Model cambiara, una carta acertada nunca se vería tapada.
+    val imagen = if (carta.bocaArriba || carta.emparejada) carta.imagen else R.drawable.back
+
+    Image(
+        painter = painterResource(imagen),
+        // Texto distinto según el estado: útil para accesibilidad y para tests de UI.
+        contentDescription = if (carta.bocaArriba) "Carta girada" else "Carta tapada",
+        contentScale = ContentScale.Crop,
+        modifier = modifier
+            // Orden de modifiers: primero el tamaño y luego clickable, para que la
+            // zona pulsable sea exactamente la carta.
+            .size(width = 100.dp, height = 150.dp)
+            // No bloqueamos aquí las cartas emparejadas: el Model ya las ignora en
+            // girarCarta(). La View no decide reglas.
+            .clickable { onClick() },
+    )
 }
 
 // =====================================================================
-//  PREVIEW · Usa TableroJuego (sin estado) con datos INVENTADOS.
-//  No llamamos a ModelGame.nuevaPartida() porque todavía es un TODO() y
-//  la preview reventaría. Además así controlas exactamente qué se ve.
+//  PREVIEWS · Usan TableroJuego (sin estado) con datos INVENTADOS.
+//  No usamos ModelGame.nuevaPartida(): baraja al azar y la preview saldría
+//  distinta cada vez. Con una lista fija controlas exactamente qué se ve.
 // =====================================================================
+
+// Lista compartida por las dos previews: tapadas, giradas y emparejadas a la vez.
+private val cartasDeEjemplo = listOf(
+    Carta(R.drawable.chiquito),                    // tapada
+    Carta(R.drawable.chiquito, bocaArriba = true), // girada
+    Carta(R.drawable.eugenio),
+    Carta(R.drawable.eugenio, bocaArriba = true),
+    Carta(R.drawable.faemino, bocaArriba = true, emparejada = true),
+    Carta(R.drawable.faemino, bocaArriba = true, emparejada = true),
+)
+
 @Preview(showBackground = true, widthDp = 360, heightDp = 740)
 @Composable
 fun TableroJuegoPreview() {
     TableroJuego(
-        cartas = listOf(
-            Carta(R.drawable.chiquito),                    // tapada
-            Carta(R.drawable.chiquito, bocaArriba = true), // girada (como en el PDF)
-            Carta(R.drawable.eugenio),
-            Carta(R.drawable.eugenio, bocaArriba = true),
-            Carta(R.drawable.faemino, bocaArriba = true, emparejada = true),
-            Carta(R.drawable.faemino, bocaArriba = true, emparejada = true),
-        ),
+        cartas = cartasDeEjemplo,
         terminado = false,
         onCardClick = {}, // en la preview los clics no hacen nada
         onValidate = {},
+        onNuevaPartida = {},
+    )
+}
+
+// Segunda preview: el diálogo de victoria sin tener que jugar una partida entera.
+@Preview(showBackground = true, widthDp = 360, heightDp = 740)
+@Composable
+fun TableroJuegoTerminadoPreview() {
+    TableroJuego(
+        // Todas emparejadas, coherente con terminado = true.
+        cartas = cartasDeEjemplo.map { it.copy(bocaArriba = true, emparejada = true) },
+        terminado = true,
+        onCardClick = {},
+        onValidate = {},
+        onNuevaPartida = {},
     )
 }
