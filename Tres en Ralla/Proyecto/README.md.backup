@@ -40,28 +40,63 @@ Práctica de **DAM 2** (INS Provençana).
 - **Model:** ¿qué datos guarda y cuál es su función principal?
   - 
 - **ViewModel:** ¿qué hace exactamente? ¿Cómo se comunica con el Model y cómo expone los datos a la interfaz?
-  - La clase View model se devuelve a si misma como un estado de `BoardModel` modificando su propio estado/valores con los metodos del mismo `BoardModel`
+ > - La clase viewModel guarda el estado del Modelo y luego expone estos datos para volver a repintar la pantalla, se comunica con el modelo creando un mutableState del mismo y declarandolo con una variable privada. Luego comunica estos datos como un estado del mutableState del modelo, de forma que estos datos son una variable publica solo de lectura y el valor mutable/modificable es una variable privada que solo se modifica desde el viewModel, en este caso la Clase `SimpleViewModel`.
+ 
 - **View (UI / Compose):** ¿cuál es su papel? ¿Cómo recibe los cambios de estado y cómo avisa al ViewModel de las acciones del usuario?
-  - El view UI (`GameScreen.kt`) Solo "pinta" la pantalla. Los cambios de estado los recibe de `GameViewModel.kt` porque este usa dentro de sus funciones/metodos los metodos de `BoardModel.kt` de forma indirecta y se retorna a si mismo. De esta forma la UI avisa del cambio de estado con los eventos de OnClick y se "Entera" de el cambio porque el return de este evento es el Cambio generado.
+ > - El view UI (`fun SimpleScreen`) Solo "pinta" la pantalla. Los cambios de estado los recibe de la val state, de allí saca values
+ >```kotlin
+ > //SimpleView
+ >	private val _state = mutableStateOf(SimpleState())
+ > 	val state: State<SimpleState> = _state
+ >
+ >	@Composable
+ > fun SimpleScreen(
+ >   viewModel: SimpleViewModel,
+ >   modifier: Modifier = Modifier
+ >	) {
+ >   // Lectura directa del estado (.value) sin necesidad de 		 collectAsState()
+ >  val state = viewModel.state.value
+ >
+ > ...}
+ >	
+ >Las acciones del usuario las obtiene de desde el argumento viewModel el cual es del tipo `SimpleViewModel`, con los eventos onClick del viewModel --> SimpleViewModel se modifican los valores de la clase y esta cambia su estado en _state la variable privada y se pasan a state la variable publica de la cual se obtienen los valores para repintar la pantalla con el @Composable
+ >```
+ > 
 
 ## 1.2. Análisis comparativo (`MVVMSimple` vs `MVVM-separatModel`)
 
 **Estructura y separación de responsabilidades**
-- ¿Qué diferencia hay entre la forma de organizar el Model en cada archivo? _TODO_
-- ¿Dónde se ejecuta la lógica de negocio (comprobar combinaciones, girar cartas...) en cada uno? _TODO_
+- ¿Qué diferencia hay entre la forma de organizar el Model en cada archivo? 
+> La diferencia es que el MVVMSimple la logica del funcionament o fa el ViewModel, en canvi amb el MVVM-separatModel o fa el Model amb els seus metodes y la ViewModel nomes gira la carta, el resultat es treu de valor Derivats del estat actual del model. Com si la carta esta `match` o `fliped && !match`.
+
+- ¿Dónde se ejecuta la lógica de negocio (comprobar combinaciones, girar cartas...) en cada uno?
+> En el caso de `MVVMSimple` la logica esta en el ViewModel `SimpleView`y en el caso de `MVVM-separatModel` la logica esta en el mismo modelo`BoardModel`
 
 **Inmutabilidad y gestión del estado**
-- ¿Cómo se modifican los datos del tablero en `MVVM-separatModel`? ¿Qué papel juega `.copy()` y por qué es importante en una arquitectura reactiva? _TODO_
+- ¿Cómo se modifican los datos del tablero en `MVVM-separatModel`? ¿Qué papel juega `.copy()` y por qué es importante en una arquitectura reactiva?
+> El estado se escribe en _board como mutable, se puede editar el valor, y en board, que no se puede editar el valor (Solo View), el `.copy` es importante porque al no poder editarse el valor de board, que es quien tiene el estado que consulta View, lo que se hace es copiar la variable modificando los valores que se quieran para luego igualar su valor a _board de esta forma el view nunca podrá modificar el valor directamente.
+>```kotlin
+> val board: StateFlow<BoardModel> = _board.asStateFlow()
+>```
+>Ha de pasar por el ViewModel --> GameViewModel para cambiar el estado.
+>
 
 **Ventajas de la separación**
-- ¿Por qué es mejor desacoplar la lógica de negocio (`BoardModel`) del ViewModel a medida que la app crece? _TODO_
+- ¿Por qué es mejor desacoplar la lógica de negocio (`BoardModel`) del ViewModel a medida que la app crece? 
+> Es mejor separar la logica porque asi el ViewModel queda limpio y con la unica funcion de `"actualizar el estado del modelo"` y no queda una logica de funcionamiento complicada y repartida en diferentes clases. Esto tambien ajuda a gestionar facilmente la app a medida que crece ya que todo es modular y no un funcionamiento descentralizado repartido en varias clases.
+>
 
 ## 1.3. Análisis comparativo: `StateFlow` vs `mutableStateOf`
 
-- `StateFlow` / `MutableStateFlow`: ¿para qué se usa? _TODO_
-- `mutableStateOf` / `State<T>`: ¿para qué se usa? _TODO_
-- ¿Qué diferencias hay entre ellos? _TODO_
-- ¿Cuál escogerías para esta app y por qué? _TODO_
+- `StateFlow` / `MutableStateFlow`: ¿para qué se usa? 
+ > El StateFlow es el estado actual del modelo, Solo lectura, el mutableStateFlow es el estado interno, privado, que se va modificando desde el modelo con los eventos del ViewModel. Se usa para tener actualizado el estado actual del modelo desde el punto de vista de la misma ejecucion, ya que este usa coroutinas. Por esto hay que usar collectAsStateWithLifeCycle()
+ 
+- `mutableStateOf` / `State<T>`: ¿para qué se usa? 
+> Se usa igual que StateFlow y MutableStateFlow, la diferencia es que el compose lo detecta automaticamente al cambiar los valores. Se usa con Remember para que mantenga el valor entre ciclos de ejecucion.
+- ¿Qué diferencias hay entre ellos? 
+> El StateFlow usa Coroutinas y el State es propio de Jetpack Compose, StateFlow es Kotlin puro, State esta pensado para Compose 
+- ¿Cuál escogerías para esta app y por qué? 
+> Usaria StateFlow porque es mas general y no esta ligado a Compose.
 
 > [!TIP]
 > Pistas: compara JuegoParejas (`mutableStateOf`) con este proyecto (`StateFlow`). Fíjate en **qué importa cada ViewModel** (¿`androidx.compose` o `kotlinx.coroutines`?), en **cómo lee la View el estado** (`vm.model` directamente o `collectAsState()`) y en qué pasaría si la misma lógica se reutilizara fuera de Compose.
