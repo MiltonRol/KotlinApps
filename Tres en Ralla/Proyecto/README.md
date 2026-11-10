@@ -40,21 +40,28 @@ Práctica de **DAM 2** (INS Provençana).
 - **Model:** ¿qué datos guarda y cuál es su función principal?
   - 
 - **ViewModel:** ¿qué hace exactamente? ¿Cómo se comunica con el Model y cómo expone los datos a la interfaz?
-  - La clase View model se devuelve a si misma como un estado de `BoardModel` modificando su propio estado/valores con los metodos del mismo `BoardModel`
+ > - La clase View model se devuelve a si misma como un estado de `BoardModel` modificando su propio estado/valores con los metodos del mismo `BoardModel`
 - **View (UI / Compose):** ¿cuál es su papel? ¿Cómo recibe los cambios de estado y cómo avisa al ViewModel de las acciones del usuario?
-  - El view UI (`GameScreen.kt`) Solo "pinta" la pantalla. Los cambios de estado los recibe de `GameViewModel.kt` porque este usa dentro de sus funciones/metodos los metodos de `BoardModel.kt` de forma indirecta y se retorna a si mismo. De esta forma la UI avisa del cambio de estado con los eventos de OnClick y se "Entera" de el cambio porque el return de este evento es el Cambio generado.
+ > - El view UI (`GameScreen.kt`) Solo "pinta" la pantalla. Los cambios de estado los recibe de `GameViewModel.kt` porque este usa dentro de sus funciones/metodos los metodos de `BoardModel.kt` de forma indirecta y se retorna a si mismo. De esta forma la UI avisa del cambio de estado con los eventos de OnClick y se "Entera" de el cambio porque el return de este evento es el Cambio generado.
 
 ## 1.2. Análisis comparativo (`MVVMSimple` vs `MVVM-separatModel`)
 
 **Estructura y separación de responsabilidades**
 - ¿Qué diferencia hay entre la forma de organizar el Model en cada archivo? _TODO_
+>
+
 - ¿Dónde se ejecuta la lógica de negocio (comprobar combinaciones, girar cartas...) en cada uno? _TODO_
+>
 
 **Inmutabilidad y gestión del estado**
 - ¿Cómo se modifican los datos del tablero en `MVVM-separatModel`? ¿Qué papel juega `.copy()` y por qué es importante en una arquitectura reactiva? _TODO_
+>
+>
 
 **Ventajas de la separación**
 - ¿Por qué es mejor desacoplar la lógica de negocio (`BoardModel`) del ViewModel a medida que la app crece? _TODO_
+>
+>
 
 ## 1.3. Análisis comparativo: `StateFlow` vs `mutableStateOf`
 
