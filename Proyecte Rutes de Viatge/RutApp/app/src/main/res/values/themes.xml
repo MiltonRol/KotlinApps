@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema XML base de AppCompat: obligatorio porque MainActivity hereda de AppCompatActivity
+         (la necesitamos para cambiar el idioma dentro de la app). Los colores reales los pone Compose. -->
+    <style name="Theme.RutApp" parent="Theme.AppCompat.DayNight.NoActionBar" />
+</resources>

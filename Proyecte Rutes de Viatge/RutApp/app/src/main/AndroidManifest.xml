@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Llamadas a OpenRouteService, Open-Meteo y descarga de teselas del mapa -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Ubicación APROXIMADA (red/wifi, ~1 km): basta para centrar el mapa en tu zona y es menos invasiva
+         que la precisa (FINE). Si el usuario la deniega, el mapa empieza en el Pirineo. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- osmdroid lo usa para saber si hay red antes de pedir teselas -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- android:name = nuestra Application (contenedor de dependencias).
+         android:localeConfig = idiomas que ofrece la app en Ajustes del sistema (Android 13+). -->
+    <application
+        android:name=".RutApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.RutApp"
+        tools:targetApi="33">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.RutApp"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- FileProvider: convierte un File de cacheDir en una content:// Uri temporal para
+             compartir el .gpx con otras apps. Compartir un file:// directo lanza
+             FileUriExposedException desde Android 7. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Hace que AppCompat guarde el idioma elegido en la app también en Android < 13
+             (en 13+ lo guarda el propio sistema). Sin esto, al reiniciar volvería al idioma del móvil. -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+    </application>
+
+</manifest>

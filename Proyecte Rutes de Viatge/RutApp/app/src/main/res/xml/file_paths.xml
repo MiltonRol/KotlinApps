@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carpetas que FileProvider puede exponer. Solo cacheDir/shared/: así no se puede compartir por error
+     el histórico privado (filesDir/diari_viatges.json). -->
+<paths>
+    <cache-path name="shared" path="shared/" />
+</paths>
