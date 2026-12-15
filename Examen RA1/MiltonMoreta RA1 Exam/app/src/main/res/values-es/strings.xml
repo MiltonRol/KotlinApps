@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CASTELLANO: mismos NOMBRES que values/strings.xml, otro texto.
+     app_name no se repite: es translatable="false" y cae a `values`. -->
+<resources>
+    <string name="xat_buit">Escribe una pregunta para empezar</string>
+    <string name="camp_placeholder">Escribe tu pregunta…</string>
+    <string name="boto_preguntar">Preguntar</string>
+    <string name="pensant">Pensando…</string>
+
+    <string name="autor_usuari">Tú</string>
+    <string name="autor_ollama">Ollama</string>
+    <string name="autor_error">⚠ Error</string>
+
+    <string name="error_sense_resposta">No se ha podido conectar con el servidor Ollama. Comprueba que está encendido y vuelve a intentarlo.</string>
+    <string name="error_servidor">El servidor Ollama ha devuelto un error. Comprueba que el modelo existe.</string>
+
+    <string name="ajustos">Ajustes</string>
+    <string name="ajustos_idioma">Idioma</string>
+    <string name="ajustos_paleta">Tema de color</string>
+    <string name="ajustos_mode">Modo</string>
+    <string name="mode_sistema">Según el sistema</string>
+    <string name="mode_clar">Claro</string>
+    <string name="mode_fosc">Oscuro</string>
+
+    <string name="paleta_blau">Azul</string>
+    <string name="paleta_verd">Verde</string>
+    <string name="paleta_ambre">Ámbar</string>
+    <string name="paleta_violeta">Violeta</string>
+    <string name="paleta_turquesa">Turquesa</string>
+
+    <string name="ajustos_servidor">Servidor Ollama</string>
+    <string name="servidor_titol">Servidor Ollama</string>
+    <string name="servidor_host">Dirección (IP o nombre)</string>
+    <string name="servidor_port">Puerto</string>
+    <string name="servidor_host_ajuda">Vacío = localhost</string>
+    <string name="servidor_port_ajuda">Vacío = 11434</string>
+    <string name="servidor_error_host">Dirección no válida. Ejemplo: 192.168.1.10 o localhost</string>
+    <string name="servidor_error_port">Debe ser un número entre 1 y 65535</string>
+    <string name="servidor_es_connectara">Se conectará a %1$s</string>
+    <string name="servidor_nota">Para una IP de la red, arranca Ollama con OLLAMA_HOST=0.0.0.0.</string>
+    <string name="desar">Guardar</string>
+    <string name="cancellar">Cancelar</string>
+    <string name="per_defecte">Por defecto</string>
+</resources>

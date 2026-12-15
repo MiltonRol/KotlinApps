@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema de la VENTANA (lo que se ve antes de que Compose pinte el primer fotograma).
+         Los colores de la app los pone AppTheme en Compose; aquí solo evitamos un fondo
+         de color equivocado al arrancar. Variante clara; la oscura está en values-night. -->
+    <style name="Theme.OllamaChat" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

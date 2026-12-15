@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- IDIOMA BASE: CATALÀ.
+     `values` es el conjunto COMPLETO (regla de los apuntes Compose Resource): todo nombre
+     que exista en values-es o values-en tiene que estar también aquí, o la app
+     revienta con Resources.NotFoundException en el idioma al que le falte.
+     tools:locale="ca" le dice al lint que este fichero es catalán (no inglés). -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ca">
+    <!-- translatable="false": es un nombre propio, igual en todos los idiomas -->
+    <string name="app_name" translatable="false">OllamaChat</string>
+
+    <!-- Pantalla de chat -->
+    <string name="xat_buit">Escriu una pregunta per començar</string>
+    <string name="camp_placeholder">Escriu la teva pregunta…</string>
+    <string name="boto_preguntar">Pregunta</string>
+    <string name="pensant">Pensant…</string>
+
+    <!-- Etiquetas de las burbujas: el color no es la única pista (daltonismo) -->
+    <string name="autor_usuari">Tu</string>
+    <string name="autor_ollama">Ollama</string>
+    <string name="autor_error">⚠ Error</string>
+
+    <!-- Errores para la PERSONA (palabras, no "ConnectException") -->
+    <string name="error_sense_resposta">No s\'ha pogut connectar amb el servidor Ollama. Comprova que està engegat i torna-ho a provar.</string>
+    <string name="error_servidor">El servidor Ollama ha retornat un error. Comprova que el model existeix.</string>
+
+    <!-- Ajustes -->
+    <string name="ajustos">Ajustos</string>
+    <string name="ajustos_idioma">Idioma</string>
+    <string name="ajustos_paleta">Tema de color</string>
+    <string name="ajustos_mode">Mode</string>
+    <string name="mode_sistema">Segons el sistema</string>
+    <string name="mode_clar">Clar</string>
+    <string name="mode_fosc">Fosc</string>
+
+    <!-- Nombres de las paletas -->
+    <string name="paleta_blau">Blau</string>
+    <string name="paleta_verd">Verd</string>
+    <string name="paleta_ambre">Ambre</string>
+    <string name="paleta_violeta">Violeta</string>
+    <string name="paleta_turquesa">Turquesa</string>
+
+    <!-- Servidor Ollama (Ajustos) -->
+    <string name="ajustos_servidor">Servidor Ollama</string>
+    <string name="servidor_titol">Servidor Ollama</string>
+    <string name="servidor_host">Adreça (IP o nom)</string>
+    <string name="servidor_port">Port</string>
+    <string name="servidor_host_ajuda">Buit = localhost</string>
+    <string name="servidor_port_ajuda">Buit = 11434</string>
+    <string name="servidor_error_host">Adreça no vàlida. Exemple: 192.168.1.10 o localhost</string>
+    <string name="servidor_error_port">Ha de ser un número entre 1 i 65535</string>
+    <!-- %1$s = URL completa, p. ej. http://localhost:11434 -->
+    <string name="servidor_es_connectara">Es connectarà a %1$s</string>
+    <string name="servidor_nota">Per a una IP de la xarxa, engega Ollama amb OLLAMA_HOST=0.0.0.0.</string>
+    <string name="desar">Desa</string>
+    <string name="cancellar">Cancel·la</string>
+    <string name="per_defecte">Per defecte</string>
+</resources>

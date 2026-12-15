@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Con el sistema en modo oscuro la ventana arranca oscura: sin destello blanco
+         antes del primer fotograma de Compose (molesto con baja visión o fotosensibilidad). -->
+    <style name="Theme.OllamaChat" parent="android:Theme.Material.NoActionBar" />
+</resources>

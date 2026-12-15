@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ENGLISH: same NAMES as values/strings.xml, different text. -->
+<resources>
+    <string name="xat_buit">Type a question to get started</string>
+    <string name="camp_placeholder">Type your question…</string>
+    <string name="boto_preguntar">Ask</string>
+    <string name="pensant">Thinking…</string>
+
+    <string name="autor_usuari">You</string>
+    <string name="autor_ollama">Ollama</string>
+    <string name="autor_error">⚠ Error</string>
+
+    <string name="error_sense_resposta">Could not connect to the Ollama server. Check that it is running and try again.</string>
+    <string name="error_servidor">The Ollama server returned an error. Check that the model exists.</string>
+
+    <string name="ajustos">Settings</string>
+    <string name="ajustos_idioma">Language</string>
+    <string name="ajustos_paleta">Colour theme</string>
+    <string name="ajustos_mode">Mode</string>
+    <string name="mode_sistema">Follow system</string>
+    <string name="mode_clar">Light</string>
+    <string name="mode_fosc">Dark</string>
+
+    <string name="paleta_blau">Blue</string>
+    <string name="paleta_verd">Green</string>
+    <string name="paleta_ambre">Amber</string>
+    <string name="paleta_violeta">Violet</string>
+    <string name="paleta_turquesa">Teal</string>
+
+    <string name="ajustos_servidor">Ollama server</string>
+    <string name="servidor_titol">Ollama server</string>
+    <string name="servidor_host">Address (IP or name)</string>
+    <string name="servidor_port">Port</string>
+    <string name="servidor_host_ajuda">Empty = localhost</string>
+    <string name="servidor_port_ajuda">Empty = 11434</string>
+    <string name="servidor_error_host">Invalid address. Example: 192.168.1.10 or localhost</string>
+    <string name="servidor_error_port">Must be a number between 1 and 65535</string>
+    <string name="servidor_es_connectara">Will connect to %1$s</string>
+    <string name="servidor_nota">For a network IP, start Ollama with OLLAMA_HOST=0.0.0.0.</string>
+    <string name="desar">Save</string>
+    <string name="cancellar">Cancel</string>
+    <string name="per_defecte">Default</string>
+</resources>
